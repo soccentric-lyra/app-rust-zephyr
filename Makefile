@@ -81,13 +81,18 @@ VERSION  := $(shell ci/version.sh)
 
 .DEFAULT_GOAL := help
 
+# Build the Docker development image before any containerized app build.
+.PHONY: docker-image
+docker-image: ## Build the Docker image used for firmware builds
+	@$(DEV) build
+
 .PHONY: all build lint test-host boot-contract image-check clean rebuild \
         menuconfig flash erase-all reset debug gdbserver serial probe size \
         image help
 
 all: build
 
-build:
+build: docker-image
 	$(BUILD_CMD)
 
 lint: build
