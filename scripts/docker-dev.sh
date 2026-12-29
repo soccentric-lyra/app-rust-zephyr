@@ -13,6 +13,7 @@
 #
 # Usage:
 #   scripts/docker-dev.sh build                  build the Docker image
+#   scripts/docker-dev.sh ensure-image           build the Docker image only if missing
 #   scripts/docker-dev.sh shell                  interactive shell in the container
 #   scripts/docker-dev.sh run <cmd> [args...]    run one command in the container
 #   scripts/docker-dev.sh probe                  detect the ST-LINK and target chip
@@ -294,6 +295,7 @@ main() {
     esac
 
     case "$cmd" in
+        ensure-image) ensure_image ;;
         build)     cmd_build ;;
         shell)     cmd_shell ;;
         run)       cmd_run "$@" ;;
