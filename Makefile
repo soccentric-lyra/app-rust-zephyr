@@ -179,10 +179,19 @@ docker-install: ## Install Docker if missing, add the user to docker group, veri
 
 # Standard fleet targets: every repository exposes setup/build/test/lint.
 .PHONY: test
-test:
-	@echo "app-rust-zephyr: not applicable: this repository has no test step."
+test: boot-contract
 
 # Standard fleet target: run the same stages as .basecamp.yml locally.
 .PHONY: ci
 ci: ## Run the Basecamp pipeline stages locally (setup, build, test, lint)
 	@./bootstrap.sh
+
+# Release targets (moved here from the old .gitlab-ci.yml so .basecamp.yml is the single CI definition).
+.PHONY: package release
+package: build
+	@mkdir -p dist
+	ci/package.py --name app-rust-zephyr --version "$$(ci/version.sh)" build/rust-zephyr-app.elf build/rust-zephyr-app.bin build/rust-zephyr-app.hex build/rust-zephyr-app.map build/rust-zephyr-app.img README.md LICENSE
+
+release: package
+	@[ -n "$$GITHUB_RELEASE_TOKEN" ] || { echo "release: GITHUB_RELEASE_TOKEN is not set"; exit 1; }
+	GITHUB_TOKEN="$$GITHUB_RELEASE_TOKEN" python3 ci/github_release.py --tag "$$(git describe --tags --abbrev=0 2>/dev/null || echo v$$(ci/version.sh))" --version "$$(ci/version.sh)" dist/*
